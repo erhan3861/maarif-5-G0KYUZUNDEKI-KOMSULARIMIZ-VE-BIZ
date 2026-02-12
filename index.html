@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Güneş Kaşifleri - Uzay Görevi</title>
+    <style>
+        /* Genel Sayfa Ayarları */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #1a2a6c, #b21f1f, #fdbb2d); /* Uzay temalı gradyan */
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Arka Plan Animasyonu */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Başlık Alanı */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 3rem;
+            text-shadow: 2px 2px 4px #000;
+            color: #ffcc00; /* Güneş Sarısı */
+        }
+
+        p {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            color: #ddd;
+        }
+
+        /* Oyun Butonları Konteynırı */
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 sütun */
+            gap: 25px;
+            max-width: 1000px;
+            width: 90%;
+        }
+
+        /* Kart/Buton Tasarımı */
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none; /* Link alt çizgisini kaldır */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: #ffcc00;
+        }
+
+        /* Buton İkonları (Emoji boyutu) */
+        .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+
+        .game-card:hover .icon {
+            transform: rotate(10deg) scale(1.2);
+        }
+
+        .game-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .game-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Mobil Uyumluluk */
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: repeat(2, 1fr); /* Tablette 2 sütun */
+            }
+            h1 { font-size: 2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                grid-template-columns: 1fr; /* Mobilde tek sütun */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Güneş Kaşifleri ☀️</h1>
+        <p>Güneş'in sırlarını çözmeye hazır mısın? Bir görev seç ve başla!</p>
+    </header>
+
+    <div class="game-container">
+        <a href="oyun1.html" class="game-card">
+            <div class="icon">🚀</div>
+            <div class="game-title">Meraklı Astronot</div>
+            <div class="game-desc">Sorularını hazırla, göreve başla!</div>
+        </a>
+
+        <a href="oyun2.html" class="game-card">
+            <div class="icon">💾</div>
+            <div class="game-title">Veri Avcısı</div>
+            <div class="game-desc">Bilgi topla, doğru kaynakları bul.</div>
+        </a>
+
+        <a href="oyun3.html" class="game-card">
+            <div class="icon">🕵️</div>
+            <div class="game-title">Lekelerin Gizemi</div>
+            <div class="game-desc">Güneş dönüyor mu? Kanıtları izle.</div>
+        </a>
+
+        <a href="oyun4.html" class="game-card">
+            <div class="icon">🔥</div>
+            <div class="game-title">Ateş Topu</div>
+            <div class="game-desc">Katmanları ve gazları keşfet.</div>
+        </a>
+
+        <a href="oyun5.html" class="game-card">
+            <div class="icon">📏</div>
+            <div class="game-title">Dev mi, Cüce mi?</div>
+            <div class="game-desc">Perspektif ve büyüklük oyunu.</div>
+        </a>
+
+        <a href="oyun6.html" class="game-card">
+            <div class="icon">🕶️</div>
+            <div class="game-title">Gözlerini Koru</div>
+            <div class="game-desc">Güvenli gözlem araçlarını seç.</div>
+        </a>
+    </div>
+
+</body>
+</html>

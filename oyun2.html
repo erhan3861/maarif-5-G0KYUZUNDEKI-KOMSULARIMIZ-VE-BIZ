@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veri Avcısı - Görev 2</title>
+    <style>
+        /* --- Ortak Tasarım Dili --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Arayüz Paneli --- */
+        .interface-panel {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid #00d2ff;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 210, 255, 0.2);
+            position: relative;
+        }
+
+        /* --- İlerleme Çubuğu (Download Bar) --- */
+        .progress-container {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin: 20px 0;
+            height: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            transition: width 0.5s ease;
+        }
+
+        /* --- Veri Kartı --- */
+        .data-card {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transform: scale(1);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .source-tag {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffcc00;
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* --- Butonlar --- */
+        .controls {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            font-weight: bold;
+            color: white;
+        }
+
+        .btn-accept {
+            background-color: #2ecc71; /* Yeşil */
+            box-shadow: 0 5px 0 #27ae60;
+        }
+
+        .btn-reject {
+            background-color: #e74c3c; /* Kırmızı */
+            box-shadow: 0 5px 0 #c0392b;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+
+        /* Geri Bildirim Mesajı */
+        .feedback {
+            margin-top: 15px;
+            font-size: 1rem;
+            height: 20px;
+            font-weight: bold;
+        }
+
+        .correct-txt { color: #2ecc71; }
+        .wrong-txt { color: #e74c3c; }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        /* Bitiş Ekranı */
+        .end-screen {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">⬅ Ana Menü</a>
+
+    <div class="interface-panel" id="game-area">
+        <h2 style="color: #00d2ff; margin:0;">VERİ ANALİZ SİSTEMİ</h2>
+        <p style="font-size: 0.9rem; opacity: 0.8;">Veritabanı Doluluk Oranı:</p>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+
+        <div class="data-card" id="card-display">
+            <span class="source-tag" id="source-display">Kaynak: Bilim Çocuk Dergisi</span>
+            <span id="text-display">Veri yükleniyor...</span>
+        </div>
+
+        <div class="feedback" id="feedback-display"></div>
+
+        <div class="controls">
+            <button class="btn btn-reject" onclick="handleChoice(false)">❌ Hatalı Bilgi (Reddet)</button>
+            <button class="btn btn-accept" onclick="handleChoice(true)">✅ Bilimsel Veri (Kaydet)</button>
+        </div>
+    </div>
+
+    <div class="interface-panel end-screen" id="end-area">
+        <h1>💾 İndirme Tamamlandı!</h1>
+        <p>Tüm bilimsel verileri başarıyla ayıkladın.</p>
+        <p>Güneş hakkında şunları öğrendik:</p>
+        <ul style="text-align: left; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+            <li>Güneş ısı ve ışık kaynağıdır.</li>
+            <li>Kendi etrafında döner.</li>
+            <li>Dünya'dan çok büyüktür.</li>
+            <li>Gazlardan oluşur.</li>
+        </ul>
+        <br>
+        <a href="index.html" class="btn btn-accept" style="text-decoration: none; display:block;">Ana Menüye Dön</a>
+    </div>
+
+    <script>
+        // --- VERİ HAVUZU ---
+        // isScientific: true (Bilimsel doğru bilgi), false (Yanlış/Hurafe bilgi)
+        const dataPool = [
+            { 
+                text: "Güneş, dev bir gaz topudur.", 
+                source: "NASA Web Sitesi", 
+                isScientific: true 
+            },
+            { 
+                text: "Güneş, Dünya'dan daha küçüktür.", 
+                source: "Adsız Bir Blog Sitesi", 
+                isScientific: false 
+            },
+            { 
+                text: "Güneş kendi ekseni etrafında döner.", 
+                source: "Fen Bilimleri Ders Kitabı", 
+                isScientific: true 
+            },
+            { 
+                text: "Güneş aslında sönmüş bir taştır.", 
+                source: "Sosyal Medya Yorumu", 
+                isScientific: false 
+            },
+            { 
+                text: "Güneş, Dünya'nın ısı ve ışık kaynağıdır.", 
+                source: "TÜBİTAK Ansiklopedisi", 
+                isScientific: true 
+            },
+            { 
+                text: "Güneş geceleri uyumaya gider.", 
+                source: "Çizgi Film", 
+                isScientific: false 
+            }
+        ];
+
+        let currentIndex = 0;
+        let correctCount = 0;
+
+        // Başlangıç
+        window.onload = loadCard;
+
+        function loadCard() {
+            if (currentIndex >= dataPool.length) {
+                endGame();
+                return;
+            }
+
+            const currentData = dataPool[currentIndex];
+            document.getElementById('text-display').innerText = currentData.text;
+            document.getElementById('source-display').innerText = "Kaynak: " + currentData.source;
+            document.getElementById('feedback-display').innerText = ""; // Feedback temizle
+            
+            // Animasyon efekti için kartı yenile
+            const card = document.getElementById('card-display');
+            card.style.transform = "scale(0.95)";
+            setTimeout(() => card.style.transform = "scale(1)", 100);
+        }
+
+        function handleChoice(userAccepted) {
+            const currentData = dataPool[currentIndex];
+            const feedbackEl = document.getElementById('feedback-display');
+
+            // Kullanıcı "Kaydet" (true) dedi ve bilgi bilimsel (true) -> DOĞRU
+            // Kullanıcı "Reddet" (false) dedi ve bilgi hatalı (false) -> DOĞRU
+            if (userAccepted === currentData.isScientific) {
+                feedbackEl.innerText = "Doğru Tespit! 👍";
+                feedbackEl.className = "feedback correct-txt";
+                correctCount++;
+                updateProgress();
+                
+                // Kısa bir bekleme ve sonraki kart
+                setTimeout(() => {
+                    currentIndex++;
+                    loadCard();
+                }, 1000);
+
+            } else {
+                feedbackEl.innerText = "Yanlış Karar! Tekrar düşün. ⚠️";
+                feedbackEl.className = "feedback wrong-txt";
+                // Kartı salla
+                const card = document.getElementById('card-display');
+                card.style.transform = "translateX(10px)";
+                setTimeout(() => card.style.transform = "translateX(-10px)", 100);
+                setTimeout(() => card.style.transform = "translateX(0)", 200);
+            }
+        }
+
+        function updateProgress() {
+            // İlerleme çubuğunu güncelle (Her doğru cevapta artar)
+            // Toplam soru sayısına bölerek yüzdeyi buluyoruz
+            const percentage = ((currentIndex + 1) / dataPool.length) * 100;
+            document.getElementById('progress').style.width = percentage + "%";
+        }
+
+        function endGame() {
+            document.getElementById('game-area').style.display = 'none';
+            document.getElementById('end-area').style.display = 'block';
+        }
+
+    </script>
+</body>
+</html>

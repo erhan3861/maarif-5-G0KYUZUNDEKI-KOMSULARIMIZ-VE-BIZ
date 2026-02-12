@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ateş Topu - Görev 4</title>
+    <style>
+        /* --- Ortak Tasarım Dili --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #000000, #1a0b00);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* --- Güneş Konteynırı --- */
+        .sun-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin-bottom: 30px;
+        }
+
+        .layer {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            transition: opacity 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: rgba(0,0,0,0.5);
+            font-size: 1.2rem;
+            box-shadow: 0 0 50px rgba(255, 69, 0, 0.5);
+        }
+
+        /* Katman 1: Dış Yüzey */
+        .layer-surface {
+            background: radial-gradient(circle at 30% 30%, #ffcc00, #ff8c00);
+            z-index: 3;
+            animation: pulse 3s infinite;
+        }
+
+        /* Katman 2: Orta Katman */
+        .layer-middle {
+            background: radial-gradient(circle, #ff4500, #8b0000);
+            z-index: 2;
+            width: 80%; height: 80%; /* Biraz daha küçük */
+            top: 10%; left: 10%;
+        }
+
+        /* Katman 3: Çekirdek */
+        .layer-core {
+            background: radial-gradient(circle, #ffffff, #00ffff, #0000ff);
+            z-index: 1;
+            width: 40%; height: 40%; /* En küçük */
+            top: 30%; left: 30%;
+            box-shadow: 0 0 80px #ffffff;
+            animation: glow 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 20px #fff; }
+            to { box-shadow: 0 0 60px #fff; }
+        }
+
+        /* --- Kontrol Paneli --- */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 500px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Slider Tasarımı */
+        input[type=range] {
+            width: 100%;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        .info-text {
+            min-height: 60px;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #ffcc00;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5);
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* --- Gaz Analiz Grafiği --- */
+        .chart-modal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #00d2ff;
+            text-align: center;
+            display: none;
+            z-index: 10;
+        }
+
+        .bar-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 20px;
+            height: 200px;
+            margin-top: 20px;
+        }
+
+        .bar {
+            width: 50px;
+            background: white;
+            transition: height 1s;
+            position: relative;
+        }
+        .bar span {
+            position: absolute;
+            bottom: -30px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .bar-h { background: #ffcc00; height: 0%; } /* Hidrojen */
+        .bar-he { background: #ff4500; height: 0%; } /* Helyum */
+
+        .back-btn {
+            position: absolute;
+            top: 20px; left: 20px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">⬅ Ana Menü</a>
+
+    <div class="sun-wrapper">
+        <div class="layer layer-surface" id="layer0">DIŞ KABUK</div>
+        <div class="layer layer-middle" id="layer1" style="opacity: 0;">ISI BÖLGESİ</div>
+        <div class="layer layer-core" id="layer2" style="opacity: 0;">ÇEKİRDEK</div>
+    </div>
+
+    <div class="control-panel">
+        <h2>🔥 Termal Tarayıcı</h2>
+        <p class="info-text" id="info-box">Güneş'in yüzeyindesin. Burası çok sıcak ve sürekli kaynıyor!</p>
+        
+        <label>Derinlik Ayarı:</label>
+        <input type="range" id="scanner" min="0" max="2" step="1" value="0" oninput="updateLayers()">
+        
+        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; opacity: 0.7;">
+            <span>Yüzey</span>
+            <span>İç Katmanlar</span>
+            <span>Merkez</span>
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 0;">
+        
+        <button class="btn-analyze" onclick="showGasAnalysis()">🧪 Yapı Analizi Yap (Gaz mı? Katı mı?)</button>
+    </div>
+
+    <div class="chart-modal" id="chart-modal">
+        <h3>Güneş Neyden Oluşur?</h3>
+        <p>Analiz Tamamlandı: Hiç toprak veya kaya bulunamadı!</p>
+        
+        <div class="bar-container">
+            <div class="bar bar-h" id="bar-h"><span>HİDROJEN (Gaz)</span></div>
+            <div class="bar bar-he" id="bar-he"><span>HELYUM (Gaz)</span></div>
+            <div class="bar" style="height: 2%; background: gray;"><span>DİĞER</span></div>
+        </div>
+
+        <p style="margin-top: 40px; color: #00d2ff;">SONUÇ: Güneş dev bir GAZ topudur!</p>
+        <button class="btn-analyze" onclick="closeChart()">Anlaşıldı ✅</button>
+    </div>
+
+    <script>
+        function updateLayers() {
+            const val = document.getElementById('scanner').value;
+            const info = document.getElementById('info-box');
+            
+            // Katman Görünürlük Ayarları
+            const l0 = document.getElementById('layer0'); // Yüzey
+            const l1 = document.getElementById('layer1'); // Orta
+            const l2 = document.getElementById('layer2'); // Çekirdek
+
+            if (val == 0) {
+                l0.style.opacity = 1;
+                l1.style.opacity = 0;
+                l2.style.opacity = 0;
+                info.innerText = "YÜZEY: Burası gördüğümüz parlak kısımdır. Sürekli fokurdayan çorba gibidir.";
+            } else if (val == 1) {
+                l0.style.opacity = 0.2;
+                l1.style.opacity = 1;
+                l2.style.opacity = 0;
+                info.innerText = "İÇ KATMANLAR: Isının merkezden dışarıya doğru taşındığı bölgedir. Katman katmandır.";
+            } else if (val == 2) {
+                l0.style.opacity = 0.1;
+                l1.style.opacity = 0.1;
+                l2.style.opacity = 1;
+                info.innerText = "ÇEKİRDEK (MERKEZ): En sıcak yer burasıdır! Milyonlarca derece sıcaklıktadır.";
+            }
+        }
+
+        function showGasAnalysis() {
+            document.getElementById('chart-modal').style.display = 'block';
+            
+            // Animasyonlu Yükseliş
+            setTimeout(() => {
+                document.getElementById('bar-h').style.height = "75%";
+                document.getElementById('bar-h').innerText = "%75";
+                
+                document.getElementById('bar-he').style.height = "24%";
+                document.getElementById('bar-he').innerText = "%24";
+            }, 100);
+        }
+
+        function closeChart() {
+            document.getElementById('chart-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
